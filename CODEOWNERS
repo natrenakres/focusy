@@ -1,0 +1,4 @@
+# All repository files require review by me
+@natrenakres
+# Protect the CODEOWNERS file itself
+/.github/CODEOWNERS @natrenakres
