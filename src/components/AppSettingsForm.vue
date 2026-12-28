@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { z } from 'zod';
 import { useForm } from '@tanstack/vue-form';
+import { isPipSupported } from '@/features/useDocumentPip';
 import { useAppSettings } from '@/stores/useAppSettingsStore';
 import { Card, CardContent, CardFooter } from './ui/card';
-import { FieldGroup, FieldLabel, FieldError } from './ui/field';
+import { Field, FieldGroup, FieldLabel, FieldError } from './ui/field';
 import { Input } from './ui/input';
+import { Switch } from './ui/switch';
 import Button from './ui/button/Button.vue';
 import { IconCheck } from '@tabler/icons-vue';
 
@@ -17,7 +19,9 @@ const AppSettingsFormSchema = z.object({
     weeklyHours: z.number().min(1, "Weekly hours must be at least 1"),
     dailyHours: z.number().min(1, "Daily hours must be at least 1"),    
     lunchBreak: z.number().min(0, "Lunch break cannot be negative").max(180, "Lunch break cannot exceed 3 hours"),
-    pomodoroTimeSec: z.number().min(25, "Pomodoro cannot be less than 25min.").max(60, "Pomodoro cannot be more than 1 hour.")
+    pomodoroTimeSec: z.number().min(25, "Pomodoro cannot be less than 25min.").max(60, "Pomodoro cannot be more than 1 hour."),
+    openPipOnStart: z.boolean(),
+    compactPip: z.boolean()
 });
 
 const form = useForm({
@@ -25,7 +29,9 @@ const form = useForm({
         weeklyHours: appSettings.value.weeklyHours,
         dailyHours: appSettings.value.dailyHours,
         lunchBreak: appSettings.value.lunchBreak,
-        pomodoroTimeSec: appSettings.value.pomodoroTimeSec
+        pomodoroTimeSec: appSettings.value.pomodoroTimeSec,
+        openPipOnStart: appSettings.value.openPipOnStart ?? false,
+        compactPip: appSettings.value.compactPip ?? false
     },
     validators: {
         onSubmit: AppSettingsFormSchema
@@ -99,6 +105,28 @@ function isInvalid(field: any) {
                             <FieldError v-if="isInvalid(field)" :errors="field.state.meta.errors" />
                         </template>
                     </form.Field>              
+                    <form.Field v-if="isPipSupported" name="openPipOnStart">
+                        <template #default="{ field }">
+                            <Field orientation="horizontal">
+                                <FieldLabel :for="field.name">
+                                    Open picture-in-picture when timer starts
+                                </FieldLabel>
+                                <Switch :id="field.name" :name="field.name" :model-value="field.state.value"
+                                    @update:model-value="field.handleChange($event)" />
+                            </Field>
+                        </template>
+                    </form.Field>
+                    <form.Field v-if="isPipSupported" name="compactPip">
+                        <template #default="{ field }">
+                            <Field orientation="horizontal">
+                                <FieldLabel :for="field.name">
+                                    Compact picture-in-picture window
+                                </FieldLabel>
+                                <Switch :id="field.name" :name="field.name" :model-value="field.state.value"
+                                    @update:model-value="field.handleChange($event)" />
+                            </Field>
+                        </template>
+                    </form.Field>
                 </FieldGroup>
             </CardContent>
             <CardFooter class="flex justify-end gap-2">

@@ -1,11 +1,11 @@
-import { computed, watch, toValue, type MaybeRefOrGetter } from "vue";
-import { useTimestamp, useStorage, useWebNotification, useTitle } from "@vueuse/core";
+import { computed, ref, watch, toValue, type MaybeRefOrGetter } from "vue";
+import { useIntervalFn, useStorage, useWebNotification, useTitle } from "@vueuse/core";
 import { useSound } from "@vueuse/sound";
 import WarnSound from "@/assets/sounds/warning.wav";
 export const ONE_POMODORO_COUNT = 4;
 
-type PomodoroStatus = "start" | "pause" | "stop";
-type PomodoroState = "pomodoro" | "shortBreak" | "longBreak";
+export type PomodoroStatus = "start" | "pause" | "stop";
+export type PomodoroState = "pomodoro" | "shortBreak" | "longBreak";
 
 interface PomodoroConfig  {
   pomodoroTimeSec: MaybeRefOrGetter<number>;
@@ -21,7 +21,12 @@ export default function usePomodoro(config?: Partial<PomodoroConfig>){
     const statePomodoro = useStorage<PomodoroState>("pomodoro:state", "pomodoro");
     const completedPomodoro = useStorage<number>("pomodoro:completed", 0);
 
-    const timestamp = useTimestamp({ interval: 1000 });
+    const timestamp = ref(Date.now());
+    // Exposed so another window (picture-in-picture) can also drive the countdown.
+    function tick() {
+        timestamp.value = Date.now();
+    }
+    useIntervalFn(tick, 1000);
     const startedAt = useStorage<number | null>("pomodoro:startedAt", null);
     const pausedRemaining = useStorage<number | null>("pomodoro:pausedRemaining", null);
 
@@ -212,5 +217,6 @@ export default function usePomodoro(config?: Partial<PomodoroConfig>){
         nextState,
         handleState,
         setPomodoroState,
+        tick,
     };
 }

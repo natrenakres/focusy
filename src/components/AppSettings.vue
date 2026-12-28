@@ -63,7 +63,7 @@
         </SidebarMenuItem>
     </SidebarMenu>
     <Dialog v-model:open="isOpen">        
-        <DialogContent>
+        <DialogContent class="max-h-[calc(100dvh-2rem)] overflow-y-auto">
             <DialogHeader>
                 <DialogTitle>App Settings</DialogTitle>
             </DialogHeader>
