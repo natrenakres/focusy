@@ -4,6 +4,8 @@
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
+/* Picture-in-picture window too short for the stacked layout */
+@custom-variant pip-compact (@media (max-height: 119px));
 
 @theme inline {
   --font-family-sans: 'Roboto', sans-serif;
