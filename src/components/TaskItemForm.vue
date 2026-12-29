@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useForm } from "@tanstack/vue-form"
-import type { Task } from '../stores/useTaskStore';
+import { DEFAULT_TASK_PRIORITY, taskPriorities, type Task, type TaskPriority } from '../stores/useTaskStore';
 import { useProjectsStore } from '@/stores/useProjectsStore';
 import { z } from "zod";
 import { IconTrash, IconCheck, IconPlus, IconMinus } from "@tabler/icons-vue"
@@ -18,6 +18,7 @@ import { NumberField, NumberFieldContent, NumberFieldIncrement } from './ui/numb
 import Label from './ui/label/Label.vue';
 import NumberFieldDecrement from './ui/number-field/NumberFieldDecrement.vue';
 import NumberFieldInput from './ui/number-field/NumberFieldInput.vue';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Textarea } from './ui/textarea';
 import CardFooter from './ui/card/CardFooter.vue';
 import Button from './ui/button/Button.vue';
@@ -30,6 +31,7 @@ interface TaskFormData {
     description?: string
     estimatedPomodoroCount: number;
     pomodoroCount: number;
+    priority: TaskPriority;
 }
 
 const { task } = defineProps<{
@@ -41,6 +43,7 @@ const TaskFormSchema = z.object({
     description: z.string(),
     estimatedPomodoroCount: z.number().min(1, "Estimated Pomodoro Count must be at least 1"),
     pomodoroCount: z.number().min(0, "Pomodoro Count must be at least 0"),
+    priority: z.enum(taskPriorities),
 });
 
 const form = useForm({
@@ -49,7 +52,8 @@ const form = useForm({
         estimatedPomodoroCount: task?.estimatedPomodoroCount ?? 1,
         pomodoroCount: task?.pomodoroCount ?? 0,
         description: task?.description ?? '',
-    },
+        priority: task?.priority ?? DEFAULT_TASK_PRIORITY,
+    } as TaskFormData,
     validators: {
         onSubmit: TaskFormSchema
     },
@@ -64,13 +68,14 @@ function isInvalid(field: any) {
 
 function handleSave(value: TaskFormData) {
     emit("update:open", false);
-    const { title, description, estimatedPomodoroCount, pomodoroCount } = value;
+    const { title, description, estimatedPomodoroCount, pomodoroCount, priority } = value;
     if (!task)        
         addTaskToProject({            
             title,
             description,
             estimatedPomodoroCount,
             pomodoroCount,            
+            priority,
             isActive: false
         });
     else {
@@ -78,6 +83,7 @@ function handleSave(value: TaskFormData) {
         task.estimatedPomodoroCount = estimatedPomodoroCount;
         task.pomodoroCount = pomodoroCount;
         task.description = description;
+        task.priority = priority;
     }
 }
 
@@ -115,6 +121,26 @@ function removeDescription() {
                                     @input="field.handleChange($event.target.value)" :name="field.name"
                                     autocomplete="off" class="w-full rounded-sm h-8" :aria-invalid="isInvalid(field)" />
                                 <FieldError v-if="isInvalid(field)" :errors="field.state.meta.errors" />
+                            </Field>
+                        </template>
+                    </form.Field>
+                    <form.Field name="priority">
+                        <template #default="{ field }">
+                            <Field>
+                                <FieldLabel :for="field.name">
+                                    Priority
+                                </FieldLabel>
+                                <Select :model-value="field.state.value"
+                                    @update:model-value="value => field.handleChange(value as TaskPriority)">
+                                    <SelectTrigger :id="field.name" size="sm" class="w-full rounded-sm">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem v-for="priority in taskPriorities" :key="priority" :value="priority">
+                                            {{ priority }}
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
                             </Field>
                         </template>
                     </form.Field>
@@ -174,7 +200,7 @@ function removeDescription() {
                         </CardContent>
                     </Card>
                     <div class="flex gap-2 justify-between">
-                        <Button v-if="!isDescOpen" @click="handleDescription" variant="secondary">
+                        <Button v-if="!isDescOpen" type="button" @click="handleDescription" variant="secondary">
                             <IconPlus />
                             Add Description
                         </Button>
@@ -188,7 +214,7 @@ function removeDescription() {
             <CardFooter class="flex" :class="task ? 'justify-between' : 'justify-end'">                 
                 <AlertDialog v-if="task">   
                     <AlertDialogTrigger as-child>
-                        <Button variant="destructive" size="icon">
+                        <Button type="button" variant="destructive" size="icon">
                             <IconTrash />
                         </Button>
                         </AlertDialogTrigger>
@@ -203,7 +229,7 @@ function removeDescription() {
                     </AlertDialogContent>
                 </AlertDialog>
                 <div class="flex gap-2">
-                    <Button @click.stop="handleCancel" variant="secondary">
+                    <Button type="button" @click.stop="handleCancel" variant="secondary">
                         Cancel
                     </Button>
                     <Button type="submit">

@@ -1,5 +1,5 @@
 import { ref, computed } from "vue";
-import type { Task } from "./useTaskStore";
+import { DEFAULT_TASK_PRIORITY, type Task } from "./useTaskStore";
 import { useStorage } from "@vueuse/core";
 
 export const projectTypes = ["work", "side", "personal", "none"] as const;
@@ -23,6 +23,7 @@ function normalizeTask(task: Task): Task {
         ...task,
         pomodoroCount: task.pomodoroCount ?? 0,
         isActive: task.isActive ?? false,
+        priority: task.priority ?? DEFAULT_TASK_PRIORITY,
     };
 }
 

@@ -1,11 +1,11 @@
 <script lang="ts" setup>
     import { ref, computed } from 'vue';
-    import type { Task } from '../stores/useTaskStore';    
+    import type { Task, TaskPriority } from '../stores/useTaskStore';    
     import { IconCircleCheck, IconDotsVertical } from '@tabler/icons-vue';
     import { useProjectsStore } from '@/stores/useProjectsStore';
     import Button from './ui/button/Button.vue';    
     import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from './ui/item';
-    import { Badge } from './ui/badge';
+    import { Badge, type BadgeVariants } from './ui/badge';
     import { Dialog, DialogTitle, DialogTrigger, DialogContent, DialogHeader, DialogDescription } from './ui/dialog';
     import TaskItemForm from './TaskItemForm.vue';
 
@@ -21,6 +21,11 @@
     }
 
     const isCompleted = computed(() => task.status === "completed");
+    const priorityVariants: Record<TaskPriority, BadgeVariants["variant"]> = {
+        P0: "destructive",
+        P1: "default",
+        P2: "secondary",
+    };
     const isActive = computed(()=>  task.isActive);
 
     function setIsActive() {
@@ -51,7 +56,9 @@
             </Button>
         </ItemMedia>
         <ItemContent>
-            <ItemTitle :class="isCompleted ? 'line-through' : '' ">{{ task.title }} 
+            <ItemTitle :class="isCompleted ? 'line-through' : '' ">
+                <Badge :variant="isCompleted ? 'outline' : priorityVariants[task.priority]">{{ task.priority }}</Badge>
+                {{ task.title }} 
                 <Badge :variant="isCompleted ? 'outline' : 'secondary'">{{task.pomodoroCount}}</Badge> 
                 <Badge :variant="isCompleted ? 'outline' : 'default'">{{ task.estimatedPomodoroCount }}</Badge></ItemTitle>
             <ItemDescription v-if="task.description" :class="isCompleted ? 'line-through' : ''" >{{ task.description }}</ItemDescription>
