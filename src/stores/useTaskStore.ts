@@ -2,6 +2,10 @@ import { computed, type Ref } from "vue";
 import { useStorage } from "@vueuse/core";
 
 export type TaskStatus = 'not_started' | 'in_progress' | 'completed'
+export const taskPriorities = ["P0", "P1", "P2"] as const;
+export type TaskPriority = typeof taskPriorities[number];
+export const DEFAULT_TASK_PRIORITY: TaskPriority = "P2";
+
 export interface Task {
     id: string;
     title: string;
@@ -11,6 +15,7 @@ export interface Task {
     pomodoroCount: number;
     isActive: boolean;    
     status: TaskStatus;    
+    priority: TaskPriority;
 }
 
 
